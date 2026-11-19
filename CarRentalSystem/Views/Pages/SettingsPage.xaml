@@ -40,6 +40,9 @@
 
             <Button Content="Сохранить новый пароль" Height="35" Background="{DynamicResource BgPanelAccent}" Foreground="White" FontWeight="Bold" Click="BtnChangePassword_Click"/>
 
+            <!-- ДОБАВЛЕНО: Кнопка удаления учетной записи -->
+            <Button Content="Удалить профиль" Height="30" Margin="0,15,0,0" Background="{DynamicResource BrushDanger}" Foreground="White" FontWeight="SemiBold" Click="BtnDeleteProfile_Click"/>
+
         </StackPanel>
     </Grid>
 </Page>

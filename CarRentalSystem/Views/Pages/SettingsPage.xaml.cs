@@ -96,6 +96,35 @@ namespace CarRentalSystem.Views.Pages
             }
         }
 
+        private void BtnDeleteProfile_Click(object sender, RoutedEventArgs e)
+        {
+            bool confirm = CustomDialogWindow.ShowYesNo(
+                "Вы действительно хотите удалить свой профиль? Это действие нельзя отменить, ваша учетная запись будет полностью стерта из системы.",
+                CustomDialogWindow.DialogIcon.Question
+            );
+
+            if (confirm)
+            {
+                try
+                {
+                    var user = Core.Context.Users.FirstOrDefault(u => u.ID_User == _userId);
+                    if (user != null)
+                    {
+                        Core.Context.Users.Remove(user);
+                        Core.Context.SaveChanges();
+
+                        CustomDialogWindow.ShowOk("Ваш профиль был успешно деактивирован и удален из базы данных.", CustomDialogWindow.DialogIcon.Info);
+
+                        NavigationService.Navigate(new AuthPage());
+                    }
+                }
+                catch (Exception ex)
+                {
+                    CustomDialogWindow.ShowOk($"Не удалось удалить профиль: {ex.Message}", CustomDialogWindow.DialogIcon.Error);
+                }
+            }
+        }
+
         private void BtnBack_Click(object sender, RoutedEventArgs e)
         {
             NavigationService.Navigate(new ProfilePage(_userId));
