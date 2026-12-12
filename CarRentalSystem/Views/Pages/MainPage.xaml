@@ -51,7 +51,7 @@
                             <TextBlock Text="{Binding Model}" FontSize="16" Foreground="{DynamicResource CarItemSecondaryText}" Margin="0,0,0,5"/>
 
                             <Border Height="140" Margin="0,5" CornerRadius="4" Background="{DynamicResource BgWindow}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" ClipToBounds="True">
-                                <Image Source="{Binding CarImagePath, TargetNullValue='/Images/no_photo.png', FallbackValue='/Images/no_photo.png'}" Stretch="UniformToFill"/>
+                                <Image Source="{Binding FullCarImage}" Stretch="UniformToFill"/>
                             </Border>
 
                             <Border Background="{DynamicResource CarStatusBg}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="3" Padding="5" Margin="0,5">

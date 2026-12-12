@@ -15,6 +15,8 @@ namespace CarRentalSystem.Views.Pages
         private int? _selectedCarId = null;
         private string _tempSelectedPhotoPath = null;
 
+        private string CarsImagesDirectory => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "images", "cars");
+
         public AdminCarsPage()
         {
             InitializeComponent();
@@ -63,20 +65,9 @@ namespace CarRentalSystem.Views.Pages
             TxtFormTitle.Text = "РЕДАКТИРОВАНИЕ АВТОМОБИЛЯ";
 
             _tempSelectedPhotoPath = car.CarImagePath;
-            if (!string.IsNullOrEmpty(car.CarImagePath) && File.Exists(car.CarImagePath))
-            {
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.UriSource = new Uri(car.CarImagePath, UriKind.Absolute);
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.EndInit();
-                ImgFormPhoto.Source = bitmap;
-            }
-            else
-            {
-                ImgFormPhoto.Source = null;
-            }
+            ImgFormPhoto.Source = car.FullCarImage;
         }
+
 
         private void BtnSelectPhoto_Click(object sender, RoutedEventArgs e)
         {
@@ -86,20 +77,28 @@ namespace CarRentalSystem.Views.Pages
             if (openFileDialog.ShowDialog() == true)
             {
                 _tempSelectedPhotoPath = openFileDialog.FileName;
-                ImgFormPhoto.Source = new BitmapImage(new Uri(_tempSelectedPhotoPath, UriKind.Absolute));
+                BitmapImage bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(_tempSelectedPhotoPath, UriKind.Absolute);
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                ImgFormPhoto.Source = bitmap;
             }
         }
 
         private string SavePhotoToProjectFolder(string sourcePath)
         {
-            if (string.IsNullOrEmpty(sourcePath)) return null;
+            if (string.IsNullOrWhiteSpace(sourcePath)) return null;
 
-            string targetDirectory = @"C:\Users\Глеб\source\repos\CarRentalSystem\CarRentalSystem\res\images\cars";
+            string fileName = Path.GetFileName(sourcePath);
 
-            if (sourcePath.StartsWith(targetDirectory, StringComparison.OrdinalIgnoreCase))
+            if (!Path.IsPathRooted(sourcePath))
             {
-                return sourcePath;
+                return fileName;
             }
+
+            string targetDirectory = CarsImagesDirectory;
+            string destinationPath = Path.Combine(targetDirectory, fileName);
 
             try
             {
@@ -108,11 +107,12 @@ namespace CarRentalSystem.Views.Pages
                     Directory.CreateDirectory(targetDirectory);
                 }
 
-                string originalFileName = Path.GetFileName(sourcePath);
-                string destinationPath = Path.Combine(targetDirectory, originalFileName);
+                if (!string.Equals(Path.GetFullPath(sourcePath), Path.GetFullPath(destinationPath), StringComparison.OrdinalIgnoreCase))
+                {
+                    File.Copy(sourcePath, destinationPath, true);
+                }
 
-                File.Copy(sourcePath, destinationPath, true);
-                return destinationPath;
+                return fileName;
             }
             catch (Exception ex)
             {
@@ -147,7 +147,7 @@ namespace CarRentalSystem.Views.Pages
                     return;
                 }
 
-                string finalSavedPath = SavePhotoToProjectFolder(_tempSelectedPhotoPath);
+                string savedFileName = SavePhotoToProjectFolder(_tempSelectedPhotoPath);
 
                 Cars newCar = new Cars
                 {
@@ -157,7 +157,7 @@ namespace CarRentalSystem.Views.Pages
                     LicensePlate = plate,
                     FK_Category = ((CarCategories)ComboFormCategory.SelectedItem).ID_Category,
                     FK_Status = ((CarStatuses)ComboFormStatus.SelectedItem).ID_Status,
-                    CarImagePath = finalSavedPath
+                    CarImagePath = savedFileName
                 };
 
                 Core.Context.Cars.Add(newCar);
@@ -200,7 +200,7 @@ namespace CarRentalSystem.Views.Pages
                 var car = Core.Context.Cars.FirstOrDefault(c => c.ID_Car == _selectedCarId.Value);
                 if (car != null)
                 {
-                    string finalSavedPath = SavePhotoToProjectFolder(_tempSelectedPhotoPath);
+                    string savedFileName = SavePhotoToProjectFolder(_tempSelectedPhotoPath);
 
                     car.Brand = TxtBrand.Text.Trim();
                     car.Model = TxtModel.Text.Trim();
@@ -208,7 +208,7 @@ namespace CarRentalSystem.Views.Pages
                     car.LicensePlate = TxtPlate.Text.Trim().ToUpper();
                     car.FK_Category = ((CarCategories)ComboFormCategory.SelectedItem).ID_Category;
                     car.FK_Status = ((CarStatuses)ComboFormStatus.SelectedItem).ID_Status;
-                    car.CarImagePath = finalSavedPath;
+                    car.CarImagePath = savedFileName;
 
                     Core.Context.SaveChanges();
                     CustomDialogWindow.ShowOk("Изменения успешно сохранены в базе данных!", CustomDialogWindow.DialogIcon.Info);
@@ -221,7 +221,6 @@ namespace CarRentalSystem.Views.Pages
                 CustomDialogWindow.ShowOk($"Ошибка при обновлении данных: {ex.Message}", CustomDialogWindow.DialogIcon.Error);
             }
         }
-
         private void BtnDeleteCar_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedCarId == null)
@@ -229,7 +228,6 @@ namespace CarRentalSystem.Views.Pages
                 CustomDialogWindow.ShowOk("Выберите автомобиль из списка для снятия с линии!", CustomDialogWindow.DialogIcon.Warning);
                 return;
             }
-
             var car = Core.Context.Cars.FirstOrDefault(c => c.ID_Car == _selectedCarId.Value);
             if (car != null)
             {

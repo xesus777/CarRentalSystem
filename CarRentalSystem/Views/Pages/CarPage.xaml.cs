@@ -43,7 +43,8 @@ namespace CarRentalSystem.Views.Pages
                 }
                 else
                 {
-                    ImgCarPhoto.Source = new BitmapImage(new Uri("pack://application:,,,/Images/no_photo.png"));
+                    ImgCarPhoto.Source = car.FullCarImage;
+
                 }
             }
         }
