@@ -7,7 +7,8 @@
         mc:Ignorable="d"
         Title="Кастомное диалговое окно" Height="200" Width="420"
         WindowStartupLocation="CenterOwner" WindowStyle="None" 
-        ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent">
+        ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
+        Icon="/res/images/logo.png">
     <Border Background="{DynamicResource BgCard}" CornerRadius="8" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
         <Grid Margin="20">
             <Grid.RowDefinitions>
