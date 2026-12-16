@@ -105,7 +105,11 @@ namespace CarRentalSystem.Views.Pages
 
         private void BtnApprove_Click(object sender, RoutedEventArgs e)
         {
-            if (GridNewOrders.SelectedItem == null) { CustomDialogWindow.ShowOk("Выберите заявку из списка!", CustomDialogWindow.DialogIcon.Warning); return; }
+            if (GridNewOrders.SelectedItem == null)
+            {
+                CustomDialogWindow.ShowOk("Выберите заявку из списка!", CustomDialogWindow.DialogIcon.Warning);
+                return;
+            }
 
             try
             {
@@ -116,7 +120,10 @@ namespace CarRentalSystem.Views.Pages
                 if (order != null && order.FK_OrderStatus == 1)
                 {
                     order.FK_OrderStatus = 2;
-                    order.FK_Manager = Core.CurrentUserId;
+                    order.FK_Manager = Core.CurrentUserId > 0 ? (int?)Core.CurrentUserId : null;
+
+                    var car = Core.Context.Cars.FirstOrDefault(c => c.ID_Car == order.FK_Car);
+                    if (car != null) car.FK_Status = 2;
 
                     Core.Context.SaveChanges();
                     CustomDialogWindow.ShowOk("Заявка успешно одобрена, автомобиль передан клиенту.", CustomDialogWindow.DialogIcon.Info);
@@ -128,6 +135,7 @@ namespace CarRentalSystem.Views.Pages
                 CustomDialogWindow.ShowOk($"Ошибка одобрения: {ex.Message}", CustomDialogWindow.DialogIcon.Error);
             }
         }
+
 
         private void BtnReject_Click(object sender, RoutedEventArgs e)
         {

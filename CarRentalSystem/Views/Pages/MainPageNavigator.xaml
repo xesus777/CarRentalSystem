@@ -57,7 +57,7 @@
                         <Button Content="Все Аренды" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnAdminOrders_Click"/>
                         <Button Content="Каталог авто" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnClientCatalog_Click"/>
                         <Button Content="Мой профиль" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnClientProfile_Click"/>
-                        <Button Content="Активный прокат" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnActiveMonitor_Click"/>
+                        <Button Content="Активный прокат" Width="Auto" Height="32" Margin="0,4,8,4" Visibility="Collapsed" Click="BtnActiveMonitor_Click"/>
                     </WrapPanel>
 
                     <WrapPanel Name="PanelManagerButtons" Visibility="Collapsed">
@@ -65,7 +65,7 @@
                         <Button Content="Возврат авто" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnManagerReturns_Click"/>
                         <Button Content="Каталог авто" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnClientCatalog_Click"/>
                         <Button Content="Мой профиль" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnClientProfile_Click"/>
-                        <Button Content="Активный прокат" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnActiveMonitor_Click"/>
+                        <Button Content="Активный прокат" Width="Auto" Height="32" Margin="0,4,8,4" Click="BtnActiveMonitor_Click" Visibility="Collapsed"/>
                     </WrapPanel>
 
                     <WrapPanel Name="PanelClientButtons" Visibility="Collapsed">
